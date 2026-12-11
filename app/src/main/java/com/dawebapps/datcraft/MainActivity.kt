@@ -80,6 +80,18 @@ class MainActivity : AppCompatActivity() {
                 host == allowed || host.endsWith(".$allowed")
             }
         }
+
+        private const val HOME_HOST = "dat5ngon.github.io"
+
+        /** Exact-host match against the home site; works for both URLs and bare origins. */
+        fun isHomeOrigin(urlOrOrigin: String?): Boolean {
+            if (urlOrOrigin == null) return false
+            val uri = Uri.parse(urlOrOrigin)
+            return uri.scheme == "https" && uri.host?.lowercase() == HOME_HOST
+        }
+
+        /** The resume URL comes from an intent extra, so only accept https pages on the home site. */
+        fun safeResumeUrl(url: String?): String? = if (isHomeOrigin(url)) url else null
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -136,7 +148,7 @@ class MainActivity : AppCompatActivity() {
                 origin: String?,
                 callback: GeolocationPermissions.Callback?
             ) {
-                if (origin != null && origin.contains("dat5ngon.github.io")) {
+                if (isHomeOrigin(origin)) {
                     callback?.invoke(origin, true, true)
                 } else {
                     val hasPermission = ContextCompat.checkSelfPermission(
@@ -228,7 +240,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Load the resume URL if coming from overlay, otherwise load home
-        val startUrl = intent?.getStringExtra(EXTRA_RESUME_URL) ?: HOME_URL
+        val startUrl = safeResumeUrl(intent?.getStringExtra(EXTRA_RESUME_URL)) ?: HOME_URL
         webView.loadUrl(startUrl)
 
         // Toolbar buttons
@@ -493,7 +505,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val resumeUrl = intent?.getStringExtra(EXTRA_RESUME_URL)
+        val resumeUrl = safeResumeUrl(intent?.getStringExtra(EXTRA_RESUME_URL))
         if (!resumeUrl.isNullOrEmpty()) {
             Log.i(TAG, "onNewIntent: resuming URL $resumeUrl")
             webView.loadUrl(resumeUrl)

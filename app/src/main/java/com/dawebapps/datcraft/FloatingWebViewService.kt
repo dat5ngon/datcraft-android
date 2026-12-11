@@ -182,7 +182,7 @@ class FloatingWebViewService : Service() {
                     origin: String?,
                     callback: GeolocationPermissions.Callback?
                 ) {
-                    if (origin != null && origin.contains("dat5ngon.github.io")) {
+                    if (MainActivity.isHomeOrigin(origin)) {
                         callback?.invoke(origin, true, true)
                     } else {
                         val hasPermission = ContextCompat.checkSelfPermission(
