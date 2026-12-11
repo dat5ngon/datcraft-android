@@ -43,6 +43,13 @@ The native app injects `window.Datcraft` into the WebView:
 i run-datcraft
 ```
 
+## Release
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Run `gradlew assembleRelease`. Signing comes from git-ignored `local.properties`. In Claude's shell, point TEMP/TMP and `JAVA_TOOL_OPTIONS` (`-Djdk.net.unixdomain.tmpdir`, `-Djava.io.tmpdir`) at `build\jtmp` first.
+3. Check with the SDK build-tools that `apksigner verify --print-certs` shows the same certificate SHA-256 as the published `dat5ngon.github.io/datcraft.apk`, and that `aapt2 dump badging` shows the new versionCode. A different cert or a lower versionCode breaks in-place updates.
+4. Copy `app/build/outputs/apk/release/app-release.apk` to `dat5ngon.github.io/datcraft.apk`, update the `(APK, vX, size)` label in that repo's `index.html`, then commit and push both repos.
+
 ## Local Development
 
 Requires Android Studio or Gradle with Android SDK. Min SDK 24 (Android 7.0), target SDK 34.
